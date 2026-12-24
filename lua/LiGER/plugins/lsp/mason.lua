@@ -26,7 +26,8 @@ return {
 				"verible",
 				"vhdl_ls",
 			},
-			automatic_enable = false,
+			-- Note: mason-workaround.lua pins mason.nvim v1.11.0 / mason-lspconfig v1.32.0
+			-- (where automatic_enable is not used; LSP servers are enabled via vim.lsp.enable).
 		})
 
 		require("mason-tool-installer").setup({
@@ -38,6 +39,7 @@ return {
 				"isort",
 				"goimports",
 				"gofumpt",
+				"clang-format",
 				"vsg",
 			},
 		})

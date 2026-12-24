@@ -7,37 +7,32 @@ return {
 		"b0o/schemastore.nvim", -- for jsonls
 	},
 	config = function()
-		-- Diagnostic signs
-		local signs = { Error = "E ", Warn = "W ", Hint = "H", Info = "I " }
-		for type, icon in pairs(signs) do
-			local hl = "DiagnosticSign" .. type
-			vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = "" })
-		end
-
+		-- Diagnostic configuration (uses native signs API instead of deprecated sign_define)
 		vim.diagnostic.config({
-			virtual_text = { source = "if_many", spacing = 2, prefix = "●", max_width = 80, max_height = 20 },
+			-- Disabled by default because tiny-inline-diagnostic.nvim renders diagnostics inline
+			virtual_text = false,
 			float = { border = "rounded", source = true, wrap_at = 80 },
-			signs = true,
+			signs = {
+				text = {
+					[vim.diagnostic.severity.ERROR] = "E ",
+					[vim.diagnostic.severity.WARN] = "W ",
+					[vim.diagnostic.severity.HINT] = "H",
+					[vim.diagnostic.severity.INFO] = "I ",
+				},
+			},
 			underline = true,
 			update_in_insert = false,
 			severity_sort = true,
 		})
 
-		vim.lsp.handlers["textDocument/hover"] = function(_, result, ctx, config)
-			config = config or {}
-			config.border = "rounded"
-			return vim.lsp.handlers.hover(_, result, ctx, config)
-		end
-		vim.lsp.handlers["textDocument/signatureHelp"] = function(_, result, ctx, config)
-			config = config or {}
-			config.border = "rounded"
-			return vim.lsp.handlers.signature_help(_, result, ctx, config)
-		end
+		-- Note: Rounded borders for hover and signatureHelp are handled natively by vim.o.winborder = "rounded"
 
-		local diagnostic_virtual_text = true
+		local diagnostic_virtual_text = false
 		vim.keymap.set("n", "<leader>tv", function()
 			diagnostic_virtual_text = not diagnostic_virtual_text
-			vim.diagnostic.config({ virtual_text = diagnostic_virtual_text })
+			vim.diagnostic.config({
+				virtual_text = diagnostic_virtual_text and { source = "if_many", spacing = 2, prefix = "●", max_width = 80, max_height = 20 } or false,
+			})
 			print("Virtual Text: " .. (diagnostic_virtual_text and "ON" or "OFF"))
 		end, { desc = "Toggle virtual text" })
 
@@ -64,13 +59,7 @@ return {
 				client.server_capabilities.semanticTokensProvider = nil
 			end
 			if client:supports_method("textDocument/codeLens", bufnr) then
-				local group = vim.api.nvim_create_augroup("LspCodeLens_" .. bufnr, { clear = true })
-				vim.api.nvim_create_autocmd({ "BufEnter", "CursorHold" }, {
-					group = group,
-					buffer = bufnr,
-					callback = vim.lsp.codelens.refresh,
-				})
-				vim.lsp.codelens.refresh()
+				vim.lsp.codelens.enable(true, { bufnr = bufnr })
 			end
 		end
 
@@ -98,15 +87,11 @@ return {
 			vim.lsp.config(server, opts)
 		end
 
+		-- folke/lazydev.nvim provides Neovim Lua runtime/API library types lazily
 		setup("lua_ls", {
 			settings = {
 				Lua = {
 					runtime = { version = "LuaJIT" },
-					diagnostics = { globals = { "vim" } },
-					workspace = {
-						library = vim.api.nvim_get_runtime_file("", true),
-						checkThirdParty = false,
-					},
 					completion = { callSnippet = "Replace" },
 					telemetry = { enable = false },
 				},
@@ -263,7 +248,7 @@ return {
 				"--clang-tidy",
 				"--completion-style=detailed",
 				"--header-insertion=iwyu",
-				"--function-arg-placeholders",
+				"--function-arg-placeholders=1",
 			},
 			init_options = {
 				clangdFileStatus = true,
