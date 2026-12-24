@@ -36,6 +36,7 @@ return {
 			"rust",
 			"sql",
 			"c",
+			"cpp",
 			"vhdl",
 			"systemverilog",
 		})
@@ -45,6 +46,7 @@ return {
 
 		-- Enable treesitter highlighting globally (built into Neovim 0.12+)
 		vim.api.nvim_create_autocmd("FileType", {
+			group = vim.api.nvim_create_augroup("UserTreesitterHighlight", { clear = true }),
 			pattern = "*",
 			callback = function()
 				pcall(vim.treesitter.start)

@@ -1,6 +1,5 @@
 return {
 	"nvim-lualine/lualine.nvim",
-	dependencies = { "nvim-tree/nvim-web-devicons" },
 	config = function()
 		require("lualine").setup({
 			options = {
@@ -18,6 +17,9 @@ return {
 				lualine_a = {
 					{
 						"mode",
+						fmt = function(str)
+							return str:sub(1, 1)
+						end,
 					},
 				},
 				lualine_b = {
@@ -62,15 +64,5 @@ return {
 				lualine_z = {},
 			},
 		})
-
-		-- vim.api.nvim_set_hl(0, "StatusLine", {
-		-- 	bg = "#007ACC",
-		-- 	fg = "#FFFFFF",
-		-- })
-		--
-		-- vim.api.nvim_set_hl(0, "StatusLineNC", {
-		-- 	bg = "#007ACC",
-		-- 	fg = "#FFFFFF",
-		-- })
 	end,
 }

@@ -40,7 +40,7 @@ return {
 		{
 			"<leader>ca",
 			function()
-				S().lsp.actions()
+				vim.lsp.buf.code_action()
 			end,
 			desc = "Code Actions",
 			mode = { "n", "v" },

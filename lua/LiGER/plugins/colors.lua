@@ -38,7 +38,7 @@ return {
 			keywordStyle = {},
 			statementStyle = {},
 			typeStyle = {},
-			transparent = true,
+			transparent = false,
 			dimInactive = false,
 			terminalColors = true,
 			colors = {
@@ -54,6 +54,10 @@ return {
 				return {
 					SignColumn = { bg = "NONE" },
 					LineNr = { bg = "NONE" },
+
+					Normal = { bg = "#1e2025" },
+					NormalNC = { bg = "#1e2025" },
+
 					-- Git signs
 					GitSignsAdd = { fg = "#76946A", bg = "NONE" }, -- green
 					GitSignsChange = { fg = "#DCA561", bg = "NONE" }, -- yellow/orange
