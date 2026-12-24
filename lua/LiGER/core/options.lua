@@ -1,4 +1,4 @@
-vim.cmd("let g:netrw_liststyle = 3")
+vim.g.netrw_liststyle = 3
 
 vim.opt.relativenumber = false
 vim.opt.number = true
@@ -24,7 +24,8 @@ vim.filetype.add({
 })
 
 vim.api.nvim_create_autocmd("FileType", {
-	pattern = { "rust", "go", "c", "cpp", "py" },
+	group = vim.api.nvim_create_augroup("UserIndentSettings", { clear = true }),
+	pattern = { "rust", "go", "c", "cpp", "py", "hpp" },
 	callback = function()
 		vim.bo.tabstop = 4
 		vim.bo.shiftwidth = 4
